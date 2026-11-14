@@ -602,5 +602,22 @@ class ClientHandlerTests {
 			assertEquals (true, tHandleResult);
 			assertFalse (tClientHandlerTesterBeta.getClientIsReady ());
 		}
+		
+		@Test
+		@DisplayName ("Clean Message of non-printable, or Unicode Chars Test")
+		void cleanMessageTest () {
+			String tOriginalText = "\n\nWelcome \n\n\n\tto Baeldung!\n\t";
+		    String tExpected = "Welcome to Baeldung!";
+		    String tCleanText;
+		    ClientHandler tClientHandlerTesterAlpha;
+		    
+			tClientHandlerTesterAlpha = buildClientHandler (clients, "TesterAlpha");
+
+		    tCleanText = tClientHandlerTesterAlpha.stripGarbage (tOriginalText);
+		    assertEquals (tExpected, tCleanText);
+		    
+		    
+		}
+
 	}
 }

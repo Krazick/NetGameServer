@@ -10,6 +10,8 @@ import java.net.Socket;
 import java.net.SocketException;
 import java.util.ConcurrentModificationException;
 import java.util.LinkedList;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import javax.swing.DefaultListModel;
 
@@ -252,7 +254,7 @@ public class ClientHandler implements Runnable {
 						tNullReadCount++;
 						Thread.sleep (3000);
 					} else {
-						tMessageClean = tMessage.replaceAll (">[ \t\n\f\r]+<","><");
+						tMessageClean = stripGarbage (tMessage);
 						tContinue = handleMessage (tContinue, tMessageClean);
 					}
 				} catch (SocketException tException) {
@@ -277,6 +279,32 @@ public class ClientHandler implements Runnable {
 		shutdown ();
 	}
 
+	public String stripGarbage (String aMessage) {
+		String tMessageClean;
+		String tRegex = "[\\p{C}]";
+		int tOriginalLength;
+		int tCleanedLength;
+		Pattern tPattern;
+		Matcher tMatcher;
+		
+		tPattern = Pattern.compile (tRegex);
+		tMatcher = tPattern.matcher (aMessage);
+		tOriginalLength = aMessage.length ();
+		tMessageClean = tMatcher.replaceAll (GUI.EMPTY_STRING);
+		tCleanedLength = tMessageClean.length ();
+		if (tOriginalLength > tCleanedLength) {
+			System.out.println ("***** STRIPPED SOME GARBAGE *****");
+			// If we found some non-printable characters (UNICODE for Example) Report it to Console
+			logger.error ("Stripped from " + tOriginalLength + " to " + tCleanedLength);
+			
+			// IF really garbage (possible hack attempt) throw exception that will then 
+			// call the shutdown method to terminate the Client
+		}
+		tMessageClean = tMessageClean.replaceAll (">[ \t\n\f\r]+<","><");
+		
+		return tMessageClean;
+	}
+
 	public boolean startsAndEndsWith (String aText, String aStartText, String aEndText) {
 		boolean tStartsAndEndsWith;
 		
@@ -296,7 +324,7 @@ public class ClientHandler implements Runnable {
 		} else {
 			aContinue = handleServerCommands (aContinue, aMessage);
 		}
-		
+
 		return aContinue;
 	}
 
@@ -361,6 +389,8 @@ public class ClientHandler implements Runnable {
 
 	private void handleUnrecognizedDataReceived (String aMessage) {
 		logger.error ("+++++ UNRECOGNIZED DATA RECEUVED [" + aMessage + "]");
+		// Should SHUTDOWN this client, since it is sending Garbage, 
+		// Throw an Exception, and have it call the shutdown method
 	}
 
 	public void startAllClientsInGame () {
