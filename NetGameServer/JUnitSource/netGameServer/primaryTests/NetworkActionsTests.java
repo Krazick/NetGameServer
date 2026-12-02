@@ -25,21 +25,24 @@ class NetworkActionsTests {
 	
 	@BeforeEach
 	void setUp () throws Exception {
+		String tClientName;
+		
+		tClientName = "NetTester";
 		networkActions = new NetworkActions ();
-		networkAction1 = new NetworkAction (101, "Complete");
+		networkAction1 = new NetworkAction (101, "Complete", tClientName);
 		networkAction1.setActionXML ("<Action actor=\"GameServer\" class=\"ge18xx.round.action.Action\" number=\"101\">");
-		networkAction2 = new NetworkAction (102, "Pending");
+		networkAction2 = new NetworkAction (102, "Pending", tClientName);
 
 		networkActionsBeta = new NetworkActions ();
-		networkAction1B = new NetworkAction (101, "Complete");
+		networkAction1B = new NetworkAction (101, "Complete", tClientName);
 		networkAction1B.setActionXML ("<Action actor=\"GameServer\" class=\"ge18xx.round.action.Action\" number=\"101\">");
-		networkAction2B = new NetworkAction (102, "Complete");
+		networkAction2B = new NetworkAction (102, "Complete", tClientName);
 		networkAction2B.setActionXML ("<Action actor=\"GameServer\" class=\"ge18xx.round.action.Action\" number=\"102\">");
-		networkAction3B = new NetworkAction (103, "Complete");
+		networkAction3B = new NetworkAction (103, "Complete", tClientName);
 		networkAction3B.setActionXML ("<Action actor=\"GameServer\" class=\"ge18xx.round.action.Action\" number=\"103\">");
-		networkAction4B = new NetworkAction (104, "Complete");
+		networkAction4B = new NetworkAction (104, "Complete", tClientName);
 		networkAction4B.setActionXML ("<Action actor=\"GameServer\" class=\"ge18xx.round.action.Action\" number=\"104\">");
-		networkAction5B = new NetworkAction (105, "Complete");
+		networkAction5B = new NetworkAction (105, "Complete", tClientName);
 		networkAction5B.setActionXML ("<Action actor=\"GameServer\" class=\"ge18xx.round.action.Action\" number=\"105\">");
 
 	}

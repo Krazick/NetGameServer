@@ -415,13 +415,15 @@ public class GameSupport {
 	public String generateGSResponse (String aRequest, ClientHandler aClientHandler) {
 		int tNewActionNumber;
 		String tGSResponse;
+		String tClientName;
 
 		tGSResponse = BAD_REQUEST;
 		if (isRequestForHeartbeat (aRequest)) {
 			tGSResponse = generateGSResponseHearbeat (aClientHandler);
 		} else {
+			tClientName = aClientHandler.getName ();
 			if (isRequestForActionNumber (aRequest)) {
-				tNewActionNumber = getNewActionNumber ();
+				tNewActionNumber = getNewActionNumber (tClientName);
 				tGSResponse = generateGSReponseNewAN (tNewActionNumber);
 			} else if (isRequestForChecksumSubmit (aRequest)) {
 				tGSResponse = generateGSReponseChecksumSubmit (aRequest);
@@ -436,7 +438,7 @@ public class GameSupport {
 				tGSResponse = generateGSResponseGameID (aClientHandler);
 			} else if (isRequestForStart (aRequest)) {
 				aClientHandler.startAllClientsInGame ();
-				tGSResponse = aClientHandler.getName () + " Starts the Game";
+				tGSResponse = tClientName + " Starts the Game";
 			} else if (isRequestForReady (aRequest)) {
 				tGSResponse = handleClientIsReady (aClientHandler);
 			} else if (isRequestForActive (aRequest)) {
@@ -468,7 +470,7 @@ public class GameSupport {
 		addClientHandler (aClientHandler);
 		tPlayerName = aClientHandler.getName ();
 		serverFrame.addPlayerToSavedGame (gameID, tPlayerName);
-		tGSResponse = aClientHandler.getName () + " is Ready to play the Game";
+		tGSResponse = tPlayerName + " is Ready to play the Game";
 
 		return tGSResponse;
 	}
@@ -487,7 +489,7 @@ public class GameSupport {
 		addClientHandler (aClientHandler);
 		tPlayerName = aClientHandler.getName ();
 		serverFrame.addPlayerToSavedGame (gameID, tPlayerName);
-		tGSResponse = aClientHandler.getName () + " is Active in the Game";
+		tGSResponse = tPlayerName + " is Active in the Game";
 
 		return tGSResponse;
 
@@ -500,8 +502,9 @@ public class GameSupport {
 
 	public boolean resetGameID (String aGameID) {
 		Matcher tMatcher = GAME_ID_PATTERN.matcher (aGameID);
-		boolean tGameIDReset = false;
+		boolean tGameIDReset;
 
+		tGameIDReset = false;
 		if (tMatcher.matches ()) {
 			setGameID (aGameID);
 			tGameIDReset = true;
@@ -537,8 +540,8 @@ public class GameSupport {
 	// Various routines to test if a Request matches what is expected
 
 	public boolean isRequestForAnyGame (String aRequest) {
-		boolean tRequestIsValid;
 		Matcher tMatcher1 = GS_WITH_NO_GAME_ID_PATTERN.matcher (aRequest);
+		boolean tRequestIsValid;
 
 		tRequestIsValid = false;
 		if (tMatcher1.find ()) {
@@ -549,8 +552,8 @@ public class GameSupport {
 	}
 
 	public boolean isRequestWithGameID (String aRequest) {
-		boolean tRequestIsValid;
 		Matcher tMatcher1 = GS_WITH_GAME_ID_PATTERN.matcher (aRequest);
+		boolean tRequestIsValid;
 
 		tRequestIsValid = false;
 		if (tMatcher1.find ()) {
@@ -561,8 +564,8 @@ public class GameSupport {
 	}
 
 	public boolean isRequestForThisGame (String aRequest) {
-		boolean tRequestIsValid;
 		Matcher tMatcher = GS_WITH_GAME_ID_PATTERN.matcher (aRequest);
+		boolean tRequestIsValid;
 		String tFoundGameID;
 
 		tRequestIsValid = false;
@@ -599,8 +602,8 @@ public class GameSupport {
 	}
 
 	public boolean isRequestForGameActivity (String aRequest) {
-		boolean tRequestIsValid;
 		Matcher tMatcher = GA_WITH_NO_GAME_ID_PATTERN.matcher (aRequest);
+		boolean tRequestIsValid;
 
 		tRequestIsValid = false;
 		if (tMatcher.matches ()) {
@@ -654,8 +657,8 @@ public class GameSupport {
 	}
 
 	public boolean isRequestForChecksumSubmit (String aRequest) {
-		boolean tRequestIsValid;
 		Matcher tMatcher = REQUEST_CHECKSUM_SUBMIT_PATTERN.matcher (aRequest);
+		boolean tRequestIsValid;
 
 		tRequestIsValid = false;
 		if (tMatcher.matches ()) {
@@ -666,8 +669,8 @@ public class GameSupport {
 	}
 
 	public boolean isRequestForReconnect (String aRequest) {
-		boolean tRequestIsValid;
 		Matcher tMatcher = REQUEST_RECONNECT_WITH_NAME_PATTERN.matcher (aRequest);
+		boolean tRequestIsValid;
 
 		tRequestIsValid = false;
 		if (tMatcher.matches ()) {
@@ -678,8 +681,8 @@ public class GameSupport {
 	}
 
 	public boolean isRequestForAction (String aRequest) {
-		boolean tRequestIsValid;
 		Matcher tMatcher = REQUEST_ACTION_PATTERN.matcher (aRequest);
+		boolean tRequestIsValid;
 
 		tRequestIsValid = false;
 		if (tMatcher.matches ()) {
@@ -690,8 +693,8 @@ public class GameSupport {
 	}
 
 	public boolean isRequestForGameLoadSetup (String aRequest) {
-		boolean tRequestIsValid;
 		Matcher tMatcher = REQUEST_WITH_GAME_LOAD_SETUP_PATTERN.matcher (aRequest);
+		boolean tRequestIsValid;
 
 		tRequestIsValid = false;
 		if (tMatcher.matches ()) {
@@ -702,8 +705,8 @@ public class GameSupport {
 	}
 
 	public boolean isRequestForSavedGamesFor (String aRequest) {
-		boolean tRequestIsValid;
 		Matcher tMatcher = REQUEST_SAVED_GAMES_FOR_PATTERN.matcher (aRequest);
+		boolean tRequestIsValid;
 
 		tRequestIsValid = false;
 		if (tMatcher.matches ()) {
@@ -714,8 +717,8 @@ public class GameSupport {
 	}
 
 	public boolean isRequestForHeartbeat (String aRequest) {
-		boolean tRequestIsValid;
 		Matcher tMatcher = REQUEST_HEARTBEAT_PATTERN.matcher (aRequest);
+		boolean tRequestIsValid;
 
 		tRequestIsValid = false;
 		if (tMatcher.matches ()) {
@@ -725,10 +728,10 @@ public class GameSupport {
 		return tRequestIsValid;
 	}
 
-	public int getNewActionNumber () {
+	public int getNewActionNumber (String aClientName) {
 		int tNewActionNumber;
 
-		tNewActionNumber = generateNewActionNumber ();
+		tNewActionNumber = generateNewActionNumber (aClientName);
 
 		if (tNewActionNumber == actionNumber) {
 			tNewActionNumber = NO_ACTION_NUMBER;
@@ -743,14 +746,15 @@ public class GameSupport {
 		actionNumber = aActionNumber;
 	}
 
-	public int generateNewActionNumber () {
+	public int generateNewActionNumber (String aClientName) {
 		int tNewActionNumber;
 		NetworkAction tNewNetworkAction;
 
 		tNewActionNumber = networkActions.getLastNetworkActionNumber ();
 		if (isLastActionComplete ()) {
 			tNewActionNumber++;
-			tNewNetworkAction = new NetworkAction (tNewActionNumber, NetworkAction.ACTION_PENDING);
+			tNewNetworkAction = new NetworkAction (tNewActionNumber, NetworkAction.ACTION_PENDING, 
+					aClientName);
 			addNewNetworkAction (tNewNetworkAction);
 		}
 
@@ -772,8 +776,8 @@ public class GameSupport {
 	}
 
 	public boolean setStatus (String aNewStatus) {
-		boolean tStatusUpdated;
 		NetworkAction tNetworkAction;
+		boolean tStatusUpdated;
 
 		tStatusUpdated = false;
 		if (STATUS_COMPLETE.equals (aNewStatus) || 
@@ -883,10 +887,12 @@ public class GameSupport {
 	}
 
 	public String generateGSResponseRequestAction (String aRequest) {
-		String tGSResponse;
-		String tNumberMatched, tBadResponse, tActionFound;
-		int tActionNumber;
 		Matcher tMatcher = REQUEST_ACTION_PATTERN.matcher (aRequest);
+		String tGSResponse;
+		String tNumberMatched;
+		String tBadResponse;
+		String tActionFound;
+		int tActionNumber;
 
 		tGSResponse = BAD_REQUEST;
 		if (tMatcher.find ()) {
@@ -973,11 +979,11 @@ public class GameSupport {
 	}
 
 	public String handleGSResponseRequestSavedGamesFor (String aRequest) {
-		String tGSResponse;
 		Matcher tMatcher = REQUEST_SAVED_GAMES_FOR_PATTERN.matcher (aRequest);
 		String tPlayerName;
 		String tAllSavedGamesFor;
 		String tSavedGamesFor;
+		String tGSResponse;
 
 		tGSResponse = BAD_REQUEST;
 		if (tMatcher.find ()) {

@@ -11,6 +11,7 @@ import geUtilities.xml.XMLNode;
 public class NetworkAction {
 	public static final ElementName EN_ACTION = new ElementName ("Action");
 	public static final AttributeName AN_NUMBER = new AttributeName ("number");
+	public static final AttributeName AN_CLIENT_NAME = new AttributeName ("clientName");
 	public static final NetworkAction NO_ACTION = null;
 	public static final String NO_STATUS = null;
 	public static final String NO_ACTION_RECIEVED_XML = "<ActionNotRecieved/>";
@@ -19,6 +20,8 @@ public class NetworkAction {
 	public static final String ACTION_COMPLETE = "Complete";
 	public static final String ACTION_PENDING = "Pending";
 	public static final String ACTION_RECEIVED = "Received";
+	public static final String ACTION_SENT_TO_ALL= "Received";
+	public static final String ACTION_POSTED_TO_ALL = "Received";
 	private final static String REQUEST_ACTOR = "<Action.* actor=\"([A-Za-z0-9&amp; ]+)\" ";
 	private final static Pattern REQUEST_ACTOR_PATTERN = Pattern.compile (REQUEST_ACTOR);
 	private final static String REQUEST_NAME = "<Action.*? name=\"([A-Za-z0-9 ]+)\"";
@@ -26,18 +29,25 @@ public class NetworkAction {
 	int actionNumber;
 	String actionXML;
 	String status;
+	String clientName;
 	
-	public NetworkAction (int aActionNumber, String aStatus) {
-		actionNumber = aActionNumber;
+	public NetworkAction (int aActionNumber, String aStatus, String aClientName) {
+		setActionNumber (aActionNumber);
 		setStatus (aStatus);
 		setActionXML (NO_ACTION_RECIEVED_XML);
+		setClientName (aClientName);
 	}
 	
 	public NetworkAction (XMLNode aXMLAction) {
 		String tAction;
+		String tClientName;
+		int tActionNumber;
 		
-		actionNumber = aXMLAction.getThisIntAttribute (AN_NUMBER);
+		tActionNumber = aXMLAction.getThisIntAttribute (AN_NUMBER);
+		tClientName = aXMLAction.getThisAttribute (AN_CLIENT_NAME);
+		setActionNumber (tActionNumber);
 		setStatus (ACTION_COMPLETE);
+		setClientName (tClientName);
 		tAction = aXMLAction.toString ();
 		tAction = tAction.replaceAll ("\r", "").replaceAll ("\n", "");
 		tAction = tAction.replaceAll ("&", "&amp;").replaceAll ("&amp;amp;", "&amp;");
@@ -57,10 +67,22 @@ public class NetworkAction {
 		return status;
 	}
 	
+	public void setActionNumber (int aActionNumber) {
+		actionNumber = aActionNumber;
+	}
+	
 	public int getNumber () {
 		return actionNumber;
 	}
 
+	public void setClientName (String aClientName) {
+		clientName = aClientName;
+	}
+	
+	public String getClientName () {
+		return clientName;
+	}
+	
 	public String getActionXML () {
 		return actionXML;
 	}

@@ -78,12 +78,14 @@ class GameSupportTests {
 	@DisplayName ("Generate a New Action Number") 
 	void generateNewActionNumberTest () {
 		int tCurrentActionNumber;
+		String tClientName;
 		
+		tClientName = "NetTester";
 		assertEquals ("Complete", gameSupport.getStatus ());
-		tCurrentActionNumber = gameSupport.getNewActionNumber ();
+		tCurrentActionNumber = gameSupport.getNewActionNumber (tClientName);
 		assertEquals (101, tCurrentActionNumber);
 		assertEquals ("Pending", gameSupport.getStatus ());
-		assertEquals (-1, gameSupport.getNewActionNumber ());
+		assertEquals (-1, gameSupport.getNewActionNumber (tClientName));
 		assertFalse (gameSupport.isLastActionComplete ());
 	}
 	
@@ -370,6 +372,7 @@ class GameSupportTests {
 		@DisplayName ("Game Activity Action")
 		void isGameActivityRequestTest () {
 			int tCurrentActionNumber;
+			String tClientName;
 			String tGAResponse;
 			String tGoodGameActivity = "<Action actor=\"Mark\" chainPrevious=\"false\" class=\"ge18xx.round.action.BuyStockAction\" name=\"Buy Stock Action\" number=\"101\" roundID=\"1\" roundType=\"Stock Round\" totalCash=\"12000\">" +
 					"<Effects><Effect cash=\"40\" class=\"ge18xx.round.action.effects.CashTransferEffect\" fromActor=\"Mark\" isAPrivate=\"false\" name=\"Cash Transfer\" toActor=\"Bank\"/>" +
@@ -381,8 +384,9 @@ class GameSupportTests {
 			String tGoodGARequest = "<GA>" + tGoodGameActivity + "</GA>";
 			NetworkAction tInjectedLastAction;
 			
+			tClientName = "NetTester";
 			Mockito.doNothing ().when (mGameSupport).autoSave ();
-			tInjectedLastAction = new NetworkAction (101, "Complete");
+			tInjectedLastAction = new NetworkAction (101, NetworkAction.ACTION_COMPLETE, tClientName);
 			mGameSupport.addNewNetworkAction (tInjectedLastAction);
 			Mockito.doReturn (tInjectedLastAction).when (mGameSupport).getLastNetworkAction ();
 			
@@ -523,12 +527,14 @@ class GameSupportTests {
  		void generateNewActionNumberResponseTest () {
 			int tCurrentActionNumber;
 			String tGSResponse;
+			String tClientName;
 			
-			tCurrentActionNumber = gameSupport.getNewActionNumber ();
+			tClientName = "NetTester";
+			tCurrentActionNumber = gameSupport.getNewActionNumber (tClientName);
 			tGSResponse = gameSupport.generateGSReponseNewAN (tCurrentActionNumber);
 			assertEquals ("<GSResponse><ActionNumber newNumber=\"101\"></GSResponse>", tGSResponse);
 			
-			tCurrentActionNumber = gameSupport.getNewActionNumber ();
+			tCurrentActionNumber = gameSupport.getNewActionNumber (tClientName);
 			tGSResponse = gameSupport.generateGSReponseNewAN (tCurrentActionNumber);
 			assertEquals ("<GSResponse><ActionNotComplete></GSResponse>", tGSResponse);	
 		}
@@ -562,10 +568,15 @@ class GameSupportTests {
 		@DisplayName ("Last Action Request") 
 		void generateLastActionResponseTest () {
 			int tCurrentActionNumber;
-			String tGSResponsePending, tGSResponseReceived, tGSResponseComplete, tGSResponseAcknowledged;
+			String tGSResponsePending;
+			String tGSResponseReceived;
+			String tGSResponseComplete;
+			String tGSResponseAcknowledged;
+			String tClientName;
 			boolean tStatusUpdated;
 			
-			tCurrentActionNumber = gameSupport.getNewActionNumber ();
+			tClientName = "NetTester";
+			tCurrentActionNumber = gameSupport.getNewActionNumber (tClientName);
 			assertEquals (101, tCurrentActionNumber);
 			tGSResponsePending = gameSupport.generateGSReponseRequestLast ();
 			assertEquals ("<GSResponse><LastAction actionNumber=\"101\" status=\"Pending\"></GSResponse>", tGSResponsePending);
@@ -596,14 +607,17 @@ class GameSupportTests {
 		@Test
 		@DisplayName ("Pending Action Number Request") 
 		void generatePendingRequestResponseTest () {
-			int tActionNumber, tAnotherActionNumber;
+			int tActionNumber;
+			int tAnotherActionNumber;
 			String tGSResponse;
+			String tClientName;
 			
-			tActionNumber = gameSupport.getNewActionNumber ();
+			tClientName = "NetTester";
+			tActionNumber = gameSupport.getNewActionNumber (tClientName);
 			tGSResponse = gameSupport.generateGSReponsePending (tActionNumber);
 			assertEquals ("<GSResponse><ActionNumber pendingNumber=\"101\"></GSResponse>", tGSResponse);
 			
-			tAnotherActionNumber = gameSupport.getNewActionNumber ();
+			tAnotherActionNumber = gameSupport.getNewActionNumber (tClientName);
 			tGSResponse = gameSupport.generateGSReponsePending (tAnotherActionNumber);
 			assertEquals ("<GSResponse><ActionNotPending></GSResponse>", tGSResponse);
 		}
@@ -832,8 +846,7 @@ class GameSupportTests {
 		@Test
 		@DisplayName ("Game Activity add Action")
 		void isGameActivityRequestTest () {
-//			int tCurrentActionNumber;
-//			String tGAResponse;
+			String tClientName;
 			String tGoodGameActivity1 = "<Action actor=\"Mark\" chainPrevious=\"false\" class=\"ge18xx.round.action.BuyStockAction\" name=\"Buy Stock Action\" number=\"101\" roundID=\"1\" roundType=\"Stock Round\" totalCash=\"12000\">" +
 					"<Effects><Effect cash=\"40\" class=\"ge18xx.round.action.effects.CashTransferEffect\" fromActor=\"Mark\" isAPrivate=\"false\" name=\"Cash Transfer\" toActor=\"Bank\"/>" +
 					"</Action>";
@@ -843,23 +856,22 @@ class GameSupportTests {
 			String tGoodGameActivity3 = "<Action actor=\"Mark\" chainPrevious=\"false\" class=\"ge18xx.round.action.SellStockAction\" name=\"Sell Stock Action\" number=\"103\" roundID=\"1\" roundType=\"Stock Round\" totalCash=\"12000\">" +
 					"<Effects><Effect cash=\"40\" class=\"ge18xx.round.action.effects.CashTransferEffect\" fromActor=\"Mark\" isAPrivate=\"false\" name=\"Cash Transfer\" toActor=\"Bank\"/>" +
 					"</Action>";
-//			String tRemoveLastAction = "<RemoveAction number=\"103\">";
-//			String tGoodGARequest = "<GA>" + tGoodGameActivity1 + "</GA>";
 			NetworkAction tInjectedLastAction;
 			
 			gameSupport.setDoAutoSave (false);
 			
-			tInjectedLastAction = new NetworkAction (101, "Complete");
+			tClientName = "NetTester";
+			tInjectedLastAction = new NetworkAction (101, "Complete", tClientName);
 			tInjectedLastAction.setActionXML (tGoodGameActivity1);
 			gameSupport.addNewNetworkAction (tInjectedLastAction);
 			assertEquals (101, gameSupport.getLastActionNumber ());
 
-			tInjectedLastAction = new NetworkAction (102, "Complete");
+			tInjectedLastAction = new NetworkAction (102, "Complete", tClientName);
 			tInjectedLastAction.setActionXML (tGoodGameActivity2);
 			gameSupport.addNewNetworkAction (tInjectedLastAction);
 			assertEquals (102, gameSupport.getLastActionNumber ());
 			
-			tInjectedLastAction = new NetworkAction (103, "Complete");
+			tInjectedLastAction = new NetworkAction (103, "Complete", tClientName);
 			tInjectedLastAction.setActionXML (tGoodGameActivity3);
 			gameSupport.addNewNetworkAction (tInjectedLastAction);
 			assertEquals (103, gameSupport.getLastActionNumber ());
@@ -878,25 +890,26 @@ class GameSupportTests {
 			String tGoodGameActivity3 = "<Action actor=\"Mark\" chainPrevious=\"false\" class=\"ge18xx.round.action.SellStockAction\" name=\"Sell Stock Action\" number=\"103\" roundID=\"1\" roundType=\"Stock Round\" totalCash=\"12000\">" +
 					"<Effects><Effect cash=\"40\" class=\"ge18xx.round.action.effects.CashTransferEffect\" fromActor=\"Mark\" isAPrivate=\"false\" name=\"Cash Transfer\" toActor=\"Bank\"/>" +
 					"</Action>";
-//			String tRemoveLastAction1 = "<RemoveAction number=\"103\">";
 			String tRemoveLastAction2 = "<RemoveAction number=\"102\">";
 			String tGoodGARequest;
+			String tClientName;
 			
+			tClientName = "NetTester";
 			gameSupport.setDoAutoSave (false);
 			
 			//handleGameActivityRequest
 			tGoodGARequest = "<GA>" + tGoodGameActivity1 + "</GA>";
-			tCurrentActionNumber = gameSupport.generateNewActionNumber ();
+			tCurrentActionNumber = gameSupport.generateNewActionNumber (tClientName);
 			gameSupport.handleGameActivityRequest (tGoodGARequest);
 			assertEquals (101, gameSupport.getLastActionNumber ());
 
 			tGoodGARequest = "<GA>" + tGoodGameActivity2 + "</GA>";
-			tCurrentActionNumber = gameSupport.generateNewActionNumber ();
+			tCurrentActionNumber = gameSupport.generateNewActionNumber (tClientName);
 			gameSupport.handleGameActivityRequest (tGoodGARequest);
 			assertEquals (102, gameSupport.getLastActionNumber ());
 			
 			tGoodGARequest = "<GA>" + tGoodGameActivity3 + "</GA>";
-			tCurrentActionNumber = gameSupport.generateNewActionNumber ();
+			tCurrentActionNumber = gameSupport.generateNewActionNumber (tClientName);
 			gameSupport.handleGameActivityRequest (tGoodGARequest);
 			assertEquals (103, gameSupport.getLastActionNumber ());
 			
