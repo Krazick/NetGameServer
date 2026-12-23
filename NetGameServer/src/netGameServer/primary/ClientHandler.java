@@ -250,7 +250,7 @@ public class ClientHandler implements Runnable {
 									tThread.getId ());
 					tMessage = in.readLine ();
 					logger.info ("RAW Input from " + tSource + " [" + tMessage + "]");
-					if (tMessage == null) {
+					if (tMessage == GUI.NULL_STRING) {
 						tNullReadCount++;
 						Thread.sleep (3000);
 					} else {

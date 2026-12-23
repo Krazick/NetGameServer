@@ -11,6 +11,7 @@ import geUtilities.xml.XMLNode;
 
 public class NetworkActions {
 	public static final ElementName EN_NETWORK_ACTIONS = new ElementName ("NetworkActions");
+	public static final NetworkActions NO_NETWORK_ACTIONS = null;
 	List<NetworkAction> actions;
 	
 	public NetworkActions () {
@@ -18,7 +19,7 @@ public class NetworkActions {
 	}
 
 	public void printInfo () {
-		if (actions != null) {
+		if (actions != NO_NETWORK_ACTIONS) {
 			for (NetworkAction tAction : actions) {
 				tAction.printInfo ();
 			}
@@ -40,8 +41,9 @@ public class NetworkActions {
 	}
 	
 	public NetworkAction getNetworkActionAt (int aIndex) {
-		NetworkAction tNetworkAction = NetworkAction.NO_ACTION;
+		NetworkAction tNetworkAction;
 		
+		tNetworkAction = NetworkAction.NO_ACTION;
 		if ((aIndex >= 0) && (aIndex < getCount ())) {
 			tNetworkAction = actions.get (aIndex);
 		}
@@ -59,9 +61,10 @@ public class NetworkActions {
 	}
 	
 	public int getLastNetworkActionNumber () {
-		int tActionNumber = NetworkAction.MIN_ACTION_NUMBER;
+		int tActionNumber;
 		NetworkAction tLastNetworkAction;
 		
+		tActionNumber = NetworkAction.MIN_ACTION_NUMBER;
 		tLastNetworkAction = getLastNetworkAction ();
 		if (tLastNetworkAction != NetworkAction.NO_ACTION) {
 			tActionNumber = tLastNetworkAction.getNumber ();
@@ -71,9 +74,10 @@ public class NetworkActions {
 	}
 	
 	public NetworkAction getLastNetworkAction () {
-		NetworkAction tLastNetworkAction = NetworkAction.NO_ACTION;
+		NetworkAction tLastNetworkAction;
 		int tLastIndex;
 		
+		tLastNetworkAction = NetworkAction.NO_ACTION;
 		if (! actions.isEmpty ()) {
 			tLastIndex = actions.size () - 1;
 			tLastNetworkAction = actions.get (tLastIndex);

@@ -3,6 +3,8 @@ package netGameServer.primary;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import geUtilities.ActionI;
+import geUtilities.ActionI.StateOfAction;
 import geUtilities.FileUtils;
 import geUtilities.xml.AttributeName;
 import geUtilities.xml.ElementName;
@@ -30,15 +32,21 @@ public class NetworkAction {
 	String actionXML;
 	String status;
 	String clientName;
+	ActionI.StateOfAction stateOfAction;
 	
 	public NetworkAction (int aActionNumber, String aStatus, String aClientName) {
+		ActionI.StateOfAction tStateOfAction;
+		
+		tStateOfAction = (StateOfAction) StateOfAction.fromString (aStatus);
 		setActionNumber (aActionNumber);
 		setStatus (aStatus);
 		setActionXML (NO_ACTION_RECIEVED_XML);
 		setClientName (aClientName);
+		setStateOfAction (tStateOfAction);
 	}
 	
 	public NetworkAction (XMLNode aXMLAction) {
+		ActionI.StateOfAction tStateOfAction;
 		String tAction;
 		String tClientName;
 		int tActionNumber;
@@ -47,6 +55,8 @@ public class NetworkAction {
 		tClientName = aXMLAction.getThisAttribute (AN_CLIENT_NAME);
 		setActionNumber (tActionNumber);
 		setStatus (ACTION_COMPLETE);
+		tStateOfAction = (StateOfAction) StateOfAction.fromString (status);
+		setStateOfAction (tStateOfAction);
 		setClientName (tClientName);
 		tAction = aXMLAction.toString ();
 		tAction = tAction.replaceAll ("\r", "").replaceAll ("\n", "");
@@ -55,8 +65,17 @@ public class NetworkAction {
 	}
 	
 	public void printInfo () {
-		System.out.println ("Action Number " + actionNumber + " Status " + status);
+		System.out.println ("Action Number " + actionNumber + " Status " + status + 
+				" State of Action "+ stateOfAction + " Sent From " + clientName);
 		System.out.println ("XML [" + actionXML + "]");
+	}
+	
+	public void setStateOfAction (StateOfAction aStateOfAction) {
+		stateOfAction = aStateOfAction;
+	}
+	
+	public ActionI.StateOfAction getStateOfAction () {
+		return stateOfAction;
 	}
 	
 	public void setStatus (String aStatus) {

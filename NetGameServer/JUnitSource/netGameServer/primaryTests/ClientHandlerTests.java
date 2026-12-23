@@ -614,10 +614,7 @@ class ClientHandlerTests {
 			tClientHandlerTesterAlpha = buildClientHandler (clients, "TesterAlpha");
 
 		    tCleanText = tClientHandlerTesterAlpha.stripGarbage (tOriginalText);
-		    assertEquals (tExpected, tCleanText);
-		    
-		    
+		    assertEquals (tExpected, tCleanText);  
 		}
-
 	}
 }

@@ -377,6 +377,7 @@ public class GameSupport {
 		} else {
 			System.err.println ("Handle Action not matched [" + aRequest + "]");
 		}
+		networkActions.printInfo ();
 	}
 
 	public void removeAction (int aActionNumber) {
@@ -391,12 +392,16 @@ public class GameSupport {
 	public void updateLastAction (String aAction) {
 		NetworkAction tNetworkAction;
 		String tGameAction;
+		int tNetworkActionNumber;
 		
 		tNetworkAction = getLastNetworkAction ();
 		if (tNetworkAction != NetworkAction.NO_ACTION) {
 			tNetworkAction.setActionXML (aAction);
-			tNetworkAction.setStatus (STATUS_COMPLETE);
-			setActionNumber (tNetworkAction.getNumber ());
+			tNetworkAction.setStatus (STATUS_RECEIVED);
+			
+			// TODO - Test if this Action Number 
+			tNetworkActionNumber = tNetworkAction.getNumber ();
+			setActionNumber (tNetworkActionNumber);
 			tGameAction = tNetworkAction.getCompactAction ();
 			serverFrame.addGameAction (tGameAction);
 		} else {
@@ -979,11 +984,11 @@ public class GameSupport {
 	}
 
 	public String handleGSResponseRequestSavedGamesFor (String aRequest) {
+		String tGSResponse;
 		Matcher tMatcher = REQUEST_SAVED_GAMES_FOR_PATTERN.matcher (aRequest);
 		String tPlayerName;
 		String tAllSavedGamesFor;
 		String tSavedGamesFor;
-		String tGSResponse;
 
 		tGSResponse = BAD_REQUEST;
 		if (tMatcher.find ()) {
